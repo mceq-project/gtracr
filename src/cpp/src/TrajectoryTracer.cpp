@@ -375,12 +375,11 @@ void TrajectoryTracer::run_rk4(const double& t0, std::array<double, 6>& vec0, Tr
     t += h;
     ++nsteps_;
 
-    const double r = vec[0];
-    if (r > run_limits_.escape_radius) {
+    if (has_escaped(vec)) {
       particle_escaped_ = true;
       break;
     }
-    if (r < start_altitude_ + constants::RE) break;
+    if (vec[0] < start_altitude_ + constants::RE) break;
   }
   final_time_ = t;
   final_sixvector_ = vec;
@@ -470,7 +469,7 @@ void TrajectoryTracer::run_boris(const double& t0, std::array<double, 6>& vec0, 
     t += h;
     ++nsteps_;
 
-    if (r_n > run_limits_.escape_radius) {
+    if (has_escaped(vec)) {
       particle_escaped_ = true;
       break;
     }
@@ -595,12 +594,11 @@ void TrajectoryTracer::run_rk45(const double& t0, std::array<double, 6>& vec0, T
       ++accepted_steps;
       ++nsteps_;
 
-      const double r = vec[0];
-      if (r > run_limits_.escape_radius) {
+      if (has_escaped(vec)) {
         particle_escaped_ = true;
         break;
       }
-      if (r < start_altitude_ + constants::RE) break;
+      if (vec[0] < start_altitude_ + constants::RE) break;
     }
     h *= fac;
     if (h > MAX_STEP) h = MAX_STEP;  // keep intermediate stages in IGRF table range
