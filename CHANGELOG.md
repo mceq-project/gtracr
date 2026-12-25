@@ -2,6 +2,12 @@
 
 Presents the version history of the package.
 
+### Unreleased
+
+- `TrajectoryTracer.set_magnetopause`: escape at the Shue (1998) magnetopause or a tail
+  radius, for field tables that include an external magnetospheric field
+  (docs/geomagnetic_cutoffs.md).
+
 ### Version 3.0.0
 
 Breaking changes:

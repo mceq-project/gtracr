@@ -256,6 +256,8 @@ PYBIND11_MODULE(_libgtracr, M) {
       .def("stormer_length", &TrajectoryTracer::stormer_length, py::arg("momentum"))
       .def("set_escape_scaling", &TrajectoryTracer::set_escape_scaling, py::arg("escape_factor"),
            py::arg("time_factor"))
+      .def("set_magnetopause", &TrajectoryTracer::set_magnetopause, py::arg("sun"), py::arg("r0"),
+           py::arg("alpha"), py::arg("r_cap"))
       .def("reset", &TrajectoryTracer::reset, py::call_guard<py::gil_scoped_release>())
       .def("set_start_altitude", &TrajectoryTracer::set_start_altitude,
            py::call_guard<py::gil_scoped_release>())

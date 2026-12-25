@@ -57,6 +57,23 @@ class TrajectoryTracer {
   integrator_control::RunLimits run_limits_{0., 0., 0};
   void prepare_run(const std::array<double, 6>& vec0);
 
+  // Magnetopause escape (set_magnetopause); off when mp_r0_ <= 0.
+  double mp_r0_{0.};                            // subsolar stand-off distance (RE)
+  double mp_alpha_{0.};                         // flaring exponent
+  double mp_r_cap_{0.};                         // escape radius in the tail (m)
+  std::array<double, 3> mp_sun_{{1., 0., 0.}};  // GSM x axis (unit vector, GEO)
+
+  // True when the state (r, theta, phi, ...) has left the field region.
+  inline bool has_escaped(const std::array<double, 6>& vec) const {
+    const double r = vec[0];
+    if (mp_r0_ <= 0.) return r > run_limits_.escape_radius;
+    if (r > mp_r_cap_) return true;
+    const double st = std::sin(vec[1]);
+    const double cos_t = st * std::cos(vec[2]) * mp_sun_[0] + st * std::sin(vec[2]) * mp_sun_[1] +
+                         std::cos(vec[1]) * mp_sun_[2];
+    return r > constants::RE * mp_r0_ * std::pow(2. / (1. + cos_t), mp_alpha_);
+  }
+
   // --------------------------------------------------------------------------
   // Optional trajectory recorder passed to the run_*<Record> templates.
   // When Record=false the compiler eliminates all if(Record) blocks; when
@@ -163,6 +180,17 @@ class TrajectoryTracer {
     time_factor_ = time_factor;
   }
   double escape_factor() const { return escape_factor_; }
+  // Escape at the magnetopause r = r0 (2 / (1 + cos t))^alpha RE (Shue et al. 1998; t = angle from
+  // the GSM x axis `sun`, a unit vector in GEO) or beyond r_cap (m). The escape radius then only
+  // sets the time budget. r0 <= 0 restores the radius criterion. Meant for a field table that
+  // contains an external (magnetospheric) field of the same epoch.
+  void set_magnetopause(const std::array<double, 3>& sun, double r0, double alpha, double r_cap) {
+    const double n = std::sqrt(sun[0] * sun[0] + sun[1] * sun[1] + sun[2] * sun[2]);
+    mp_sun_ = {sun[0] / n, sun[1] / n, sun[2] / n};
+    mp_r0_ = r0;
+    mp_alpha_ = alpha;
+    mp_r_cap_ = r_cap;
+  }
   double time_factor() const { return time_factor_; }
   // Dipole strength B0 (tesla) of the active field model at r = RE.
   double dipole_b0();

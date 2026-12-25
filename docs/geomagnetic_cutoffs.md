@@ -192,6 +192,16 @@ computed once per tracer. The defaults are `escape_factor` k = 4 and
 `max_time`). `Trajectory`, `GMRC` and `TrajectoryTracer.set_escape_scaling`
 accept both parameters.
 
+### Magnetopause escape (external field)
+
+`TrajectoryTracer.set_magnetopause(sun, r0, alpha, r_cap)` replaces the radius test by the
+Shue et al. (1998) magnetopause, r = r0 (2 / (1 + cos t))^alpha R_E with t the angle from the
+GSM x axis `sun` (unit vector in GEO), or r > `r_cap` (m) in the tail; the escape radius then
+only sets the time budget. Use it with a field table that contains an external
+(magnetospheric) field of the same epoch: at a fixed dipole tilt the sum of IGRF and e.g. a
+Tsyganenko model is static in GEO, so it can be tabulated as (B_r, B_theta, B_phi) on the
+log-r x theta x phi grid and passed through the shared-table constructor.
+
 **Why.** The fixed 10 R_E / 1 s criterion counts slowly escaping trajectories
 as forbidden: below about 10 GV, where 4 C_St exceeds 10 R_E, it overestimates
 the cutoff (dipole R_L at 60° up to 18 % high; South Pole 0.20 instead of
